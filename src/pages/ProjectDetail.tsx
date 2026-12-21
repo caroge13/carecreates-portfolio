@@ -48,7 +48,7 @@ const ProjectDetail = () => {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/#projects">
+          <Link to="/projects">
             <Button variant="ghost" className="mb-6">
               <ArrowLeft className="w-4 h-4 mr-2" />
               back to projects

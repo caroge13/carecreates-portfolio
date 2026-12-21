@@ -4,67 +4,62 @@ import { Link } from "react-router-dom";
 
 export const Contact = () => {
   return (
-    <section id="contact" className="py-20 px-6 bg-card">
-      <div className="max-w-4xl mx-auto text-center">
-        <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-6">
+    <section className="flex min-h-[calc(100vh-6rem)] items-center bg-card px-6 py-10">
+      <div className="mx-auto w-full max-w-4xl text-center">
+        <h2 className="mb-6 font-serif text-4xl font-bold text-foreground md:text-5xl">
           let's connect :)
         </h2>
-        <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-          i'm actively seeking internship opportunities for summer 2026. 
-          let's chat about how i can contribute to your team!
-        </p>
-        
-        <div className="flex flex-wrap gap-4 justify-center mb-12">
-          <Button 
+
+        <div className="mb-12 flex flex-wrap justify-center gap-4">
+          <Button
             size="lg"
-            className="bg-primary hover:bg-primary/90 text-foreground shadow-warm-md hover:shadow-warm-lg transition-all"
-            onClick={() => window.location.href = 'mailto:carolinesyge@gmail.com'}
+            className="bg-primary text-foreground shadow-warm-md transition-all hover:bg-primary/90 hover:shadow-warm-lg"
+            onClick={() => window.location.href = "mailto:carolinesyge@gmail.com"}
           >
-            <Mail className="w-5 h-5 mr-2" />
+            <Mail className="mr-2 h-5 w-5" />
             email me
           </Button>
-          
-          <Button 
-            variant="outline" 
+
+          <Button
+            variant="outline"
             size="lg"
             className="border-2 border-secondary text-foreground hover:bg-secondary/10"
-            onClick={() => window.open('https://linkedin.com/in/carolinege', '_blank')}
+            onClick={() => window.open("https://linkedin.com/in/carolinege", "_blank")}
           >
-            <Linkedin className="w-5 h-5 mr-2" />
+            <Linkedin className="mr-2 h-5 w-5" />
             linkedin
           </Button>
-          
+
           <Link to="/resume">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="lg"
               className="border-2 border-secondary text-foreground hover:bg-secondary/10"
             >
-              <FileText className="w-5 h-5 mr-2" />
+              <FileText className="mr-2 h-5 w-5" />
               resume
             </Button>
           </Link>
+
+          <a
+            href="https://github.com/caroge13"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button
+              variant="outline"
+              className="border-2 border-primary bg-background text-foreground transition-colors hover:bg-primary/10"
+            >
+              <Github className="mr-2 h-4 w-4" />
+              github
+            </Button>
+          </a>
         </div>
-        
+
         <div className="border-t border-border pt-8">
-          <p className="text-muted-foreground mb-4">
+          <p className="mb-4 text-muted-foreground">
             © 2025 Caroline Ge. Built with <em>care</em> 🫶🏻
           </p>
-          <div className="flex justify-center">
-            <a 
-              href="https://github.com/caroge13/carecreates-portfolio" 
-              target="_blank" 
-              rel="noopener noreferrer"
-            >
-              <Button
-                variant="outline"
-                className="bg-background border-2 border-primary text-foreground hover:bg-primary/10 transition-colors"
-              >
-                <Github className="w-4 h-4 mr-2" />
-                view on github
-              </Button>
-            </a>
-          </div>
         </div>
       </div>
     </section>

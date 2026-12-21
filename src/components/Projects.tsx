@@ -1,15 +1,132 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import { projects } from "@/data/projects";
+import { futureProjects, projects, type Project } from "@/data/projects";
 import { ScrapbookImage } from "@/components/ui/scrapbook-image";
+import { cn } from "@/lib/utils";
+
+const FLIP_DELAY_MS = 420;
+
+const ProjectFlipCard = ({ project }: { project: Project }) => {
+  const [enlarged, setEnlarged] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const delayRef = useRef<number | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const clearDelay = () => {
+    if (delayRef.current !== null) {
+      window.clearTimeout(delayRef.current);
+      delayRef.current = null;
+    }
+  };
+
+  const resetCard = () => {
+    clearDelay();
+    setFlipped(false);
+    setEnlarged(false);
+  };
+
+  const startFlip = () => {
+    setEnlarged(true);
+    clearDelay();
+    delayRef.current = window.setTimeout(() => {
+      setFlipped(true);
+    }, FLIP_DELAY_MS);
+  };
+
+  useEffect(() => () => clearDelay(), []);
+
+  useEffect(() => {
+    if (!flipped) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!cardRef.current?.contains(event.target as Node)) {
+        resetCard();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [flipped]);
+
+  const statusLabel =
+    project.status === "in progress" && project.lifecycleStep
+      ? `${project.status} · ${project.lifecycleStep}`
+      : project.status;
+
+  return (
+    <div
+      ref={cardRef}
+      className="perspective-card h-[320px]"
+      onMouseEnter={startFlip}
+      onMouseLeave={resetCard}
+      onPointerUp={(event) => {
+        if (event.pointerType === "mouse") return;
+        if (flipped) {
+          resetCard();
+        } else {
+          startFlip();
+        }
+      }}
+    >
+      <div
+        className={cn(
+          "relative h-full w-full preserve-3d transition-transform duration-500 ease-out",
+          enlarged && !flipped && "scale-105",
+          enlarged && flipped && "scale-105",
+        )}
+        style={{ transform: `${enlarged ? "scale(1.05) " : ""}${flipped ? "rotateY(180deg)" : "rotateY(0deg)"}` }}
+      >
+        <div className="absolute inset-0 overflow-hidden rounded-2xl border border-border bg-card shadow-warm-md backface-hidden">
+          <img
+            src={project.image || "/placeholder.svg"}
+            alt={project.title}
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div
+          className="absolute inset-0 flex flex-col rounded-2xl border border-border bg-card p-5 shadow-warm-lg backface-hidden"
+          style={{ transform: "rotateY(180deg)" }}
+        >
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <h3 className="font-serif text-2xl font-semibold text-foreground">{project.title}</h3>
+            <Link
+              to={`/project/${project.id}`}
+              className="rounded-full p-1 text-muted-foreground transition-colors hover:text-primary"
+              aria-label={`Open ${project.title}`}
+              onClick={(event) => event.stopPropagation()}
+              onPointerUp={(event) => event.stopPropagation()}
+            >
+              <ExternalLink className="h-5 w-5" />
+            </Link>
+          </div>
+
+          <div className="space-y-3 overflow-y-auto text-sm">
+            <div>
+              <p className="mb-1 font-medium text-secondary">vision</p>
+              <p className="text-muted-foreground">{project.vision}</p>
+            </div>
+            <div>
+              <p className="mb-1 font-medium text-secondary">impact</p>
+              <p className="text-muted-foreground">{project.impact}</p>
+            </div>
+            <div>
+              <p className="mb-1 font-medium text-secondary">status</p>
+              <p className="text-muted-foreground">{statusLabel}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const Projects = () => {
   return (
-    <section id="projects" className="py-20 px-6 bg-background relative overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-center gap-20 mb-4">
+    <section className="relative overflow-hidden bg-background px-6 py-10">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-4 flex items-center justify-center gap-20">
           <div className="hidden md:block">
             <ScrapbookImage
               src="/projects_essential.jpg"
@@ -19,7 +136,7 @@ export const Projects = () => {
               size="sm"
             />
           </div>
-          <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground text-center">
+          <h2 className="text-center font-serif text-4xl font-bold text-foreground md:text-5xl">
             featured projects
           </h2>
           <div className="hidden md:block">
@@ -35,66 +152,27 @@ export const Projects = () => {
             />
           </div>
         </div>
-        <p className="text-center text-muted-foreground mb-12 text-lg">
+        <p className="mb-12 text-center text-lg text-muted-foreground">
           a selection of product work i'm proud of :)
         </p>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <Link key={project.id} to={`/project/${project.id}`} className="h-full">
-              <Card 
-                className="group hover:shadow-warm-lg transition-all duration-300 bg-card border-border hover:scale-105 cursor-pointer h-full flex flex-col"
-              >
-                <CardHeader>
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2 flex-wrap flex-1">
-                      <CardTitle className="font-serif text-2xl text-foreground group-hover:text-primary transition-colors">
-                        {project.title}
-                      </CardTitle>
-                      <Badge 
-                        variant={project.status === "completed" ? "default" : "secondary"}
-                        className={
-                          project.status === "completed" 
-                            ? "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30"
-                            : "bg-orange-500/20 text-orange-700 dark:text-orange-400 border-orange-500/30"
-                        }
-                      >
-                        {project.status === "in progress" ? (
-                          <>
-                            {project.status}
-                            {project.lifecycleStep && (
-                              <span className="ml-1">• {project.lifecycleStep}</span>
-                            )}
-                          </>
-                        ) : (
-                          project.status
-                        )}
-                      </Badge>
-                    </div>
-                    <div className="flex-shrink-0 ml-2">
-                      <ExternalLink className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                    </div>
-                  </div>
-                  <CardDescription className="text-base leading-relaxed">
-                    {project.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative flex-1 flex flex-col justify-between">
-                  <div className="mb-4">
-                    <p className="text-sm font-medium text-secondary mb-2">impact:</p>
-                    <p className="text-sm text-muted-foreground">{project.impact}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {project.skills.map((skill, idx) => (
-                      <Badge key={idx} variant="secondary" className="bg-primary/20 text-foreground hover:bg-primary/30">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <ProjectFlipCard key={project.id} project={project} />
           ))}
+        </div>
+
+        <div className="mx-auto mt-16 max-w-2xl text-center">
+          <h3 className="mb-3 font-serif text-2xl font-semibold text-foreground">future projects</h3>
+          <div className="space-y-1 text-base text-muted-foreground">
+            {futureProjects.map((project) => (
+              <p key={project.name}>
+                <span className="text-foreground">{project.name}</span>
+                {" — "}
+                {project.vision}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </section>

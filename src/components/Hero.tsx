@@ -1,23 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { ArrowDown } from "lucide-react";
 import { ScrapbookImage } from "@/components/ui/scrapbook-image";
+import { useSectionTransition } from "@/context/SectionTransition";
 
 export const Hero = () => {
-  const scrollToProjects = () => {
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-  };
+  const { navigateWithFade } = useSectionTransition();
 
   return (
-    <section className="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto text-center animate-fade-in relative z-10">
-        <div className="mb-6">
-          <span className="inline-block px-4 py-2 bg-primary/20 text-foreground rounded-full text-sm font-medium mb-4">
+    <section className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 py-2">
+      <div className="relative z-10 mx-auto max-w-4xl text-center animate-fade-in">
+        <div className="mb-3">
+          <span className="inline-block rounded-full bg-primary/20 px-4 py-2 text-sm font-medium text-foreground">
             computer science & business student @ western university
           </span>
         </div>
-        
-        {/* Scrapbook image positioned top-right */}
-        <div className="absolute top-[-20px] right-0 md:right-[-120px] z-0 opacity-90">
+
+        <div className="absolute top-[-8px] right-0 z-0 hidden opacity-90 md:right-[-120px] md:block">
           <ScrapbookImage
             src="/me1.jpg"
             alt="Caroline's photo"
@@ -26,38 +24,41 @@ export const Hero = () => {
             size="sm"
           />
         </div>
-        
-        <h1 className="font-serif text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight relative z-10">
+
+        <h1 className="relative z-10 mb-3 font-serif text-4xl font-bold leading-tight text-foreground md:text-7xl">
           hi! i'm{" "}
           <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             caroline
           </span>
         </h1>
-        
-        <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed relative z-10">
-          just a girly passionate about collecting stories and building experiences
+
+        <p className="relative z-10 mx-auto mb-3 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-2xl">
+          welcome to my world of collecting stories and building experiences
         </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12 relative z-10">
-          <Button 
-            size="lg" 
-            className="bg-primary hover:bg-primary/90 text-foreground font-medium px-8 shadow-warm-md hover:shadow-warm-lg transition-all"
-            onClick={scrollToProjects}
+
+        <p className="relative z-10 mx-auto mb-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          i'm caroline, or care to my friends. i love being creative, and i'm happiest around hobbies, nature, people, and conversations about any of the three.
+        </p>
+
+        <div className="relative z-10 mb-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Button
+            size="lg"
+            className="bg-primary px-8 font-medium text-foreground shadow-warm-md transition-all hover:bg-primary/90 hover:shadow-warm-lg"
+            onClick={() => navigateWithFade("/projects")}
           >
             view my work
           </Button>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             size="lg"
-            className="border-2 border-secondary text-foreground hover:bg-secondary/10 font-medium px-8"
-            onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+            className="border-2 border-secondary px-8 font-medium text-foreground hover:bg-secondary/10"
+            onClick={() => navigateWithFade("/contact")}
           >
             get in touch
           </Button>
         </div>
-        
-        {/* Scrapbook image positioned bottom-left */}
-        <div className="absolute bottom-[-20px] left-0 md:left-[-100px] z-0 opacity-90 hidden md:block">
+
+        <div className="absolute bottom-[-8px] left-0 z-0 hidden opacity-90 md:left-[-100px] md:block">
           <ScrapbookImage
             src="/hero_puppers.jpg"
             alt="Puppy snapshot"
@@ -69,9 +70,12 @@ export const Hero = () => {
             arrowTextTranslateX={-50}
           />
         </div>
-        
-        <div className="animate-float relative z-10">
-          <ArrowDown className="w-6 h-6 text-muted-foreground mx-auto cursor-pointer" onClick={scrollToProjects} />
+
+        <div className="relative z-10 animate-float">
+          <ArrowDown
+            className="mx-auto h-6 w-6 cursor-pointer text-muted-foreground"
+            onClick={() => navigateWithFade("/projects")}
+          />
         </div>
       </div>
     </section>

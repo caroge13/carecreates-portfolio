@@ -7,6 +7,7 @@ export interface Project {
   status: "completed" | "in progress";
   lifecycleStep?: string;
   description: string;
+  vision: string;
   impact: string;
   skills: string[];
   githubLink?: string;
@@ -26,11 +27,12 @@ export const projects: Project[] = [
     status: "in progress",
     lifecycleStep: "development",
     description: "A website that helps users track every target company in a watchlist, and notifications as soon as job postings for these companies drop.",
+    vision: "placeholder vision: help students catch internship postings the moment they go live.",
     impact: "Increased number of applications submitted on the day of release by 40%",
     skills: ["Full-Stack Development", "Product Development", "System Architecture", "User Research", "Technical Implementation", "Database Design", "API Integration"],
     githubLink: "https://github.com/caroge13/internship-net",
     figmaLink: "https://figma.com/placeholder",
-    image: "/project-internshipnet.jpg",
+    image: "/passion.jpg",
     architectureContent: [
       { type: 'heading', text: 'overview' },
       "InternshipNet is a full-stack web application, combining a React frontend with Supabase backend services, including serverless edge functions for data scraping and enrichment.",
@@ -330,6 +332,7 @@ export const projects: Project[] = [
     status: "in progress",
     lifecycleStep: "mvp & OKRs",
     description: "Bounce is an event ticketing platform that recently partnered with WFN. As an event organizer and attendee, I recognized some pain points and opportunities for improvement. Therefore, I've ideated a new feature that will address these.",
+    vision: "placeholder vision: make dual-role event hosting and attending feel obvious and calm.",
     impact: "In contact with Bounce representatives, and will present project to decision-makers, influencing product roadmap decisions.",
     skills: ["User Research", "Problem Identification", "Feature Ideation", "Prioritization (RICE)", "Stakeholder Communication", "Real-World Application"],
     githubLink: "https://github.com/placeholder",
@@ -413,7 +416,8 @@ export const projects: Project[] = [
     status: "in progress",
     lifecycleStep: "mvp & testing",
     description: "Course led by Njeri Grevious, Senior PM - Copilot Experiences @ Microsoft. Creating a product to combat the 'hobby crisis' and increase mindfulness. Project presentation and feedback takes place December 17, 2025.",
-    impact: "",
+    vision: "placeholder vision: help people return to hobbies with more ease and mindfulness.",
+    impact: "placeholder impact: early testers reported feeling more intentional about personal time.",
     skills: ["Product Lifecycle Management", "Discovery & Hypothesis Testing", "User Research & Personas", "Competitive Analysis", "Value Proposition", "Product Strategy"],
     githubLink: "https://github.com/placeholder",
     figmaLink: "https://www.figma.com/slides/K1kNXnfFxykI7URnJ6wDrw/BrainStation---Strategy-Presentation?node-id=0-1&t=fHkehh3EPzXaa311-1",
@@ -428,6 +432,17 @@ export const projects: Project[] = [
       "iterations & improvements": "Coming soon!",
     }
   }
+];
+
+export const futureProjects = [
+  {
+    name: "quiet hours",
+    vision: "placeholder vision: a gentler way to protect focus during busy weeks.",
+  },
+  {
+    name: "campus table",
+    vision: "placeholder vision: a shared board for student org meals and leftovers.",
+  },
 ];
 
 export const getProjectById = (id: string): Project | undefined => {
