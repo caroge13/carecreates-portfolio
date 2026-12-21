@@ -1,12 +1,7 @@
 import { Projects } from "@/components/Projects";
-import { SectionLayout } from "@/components/SectionLayout";
 
 const ProjectsPage = () => {
-  return (
-    <SectionLayout>
-      <Projects />
-    </SectionLayout>
-  );
+  return <Projects />;
 };
 
 export default ProjectsPage;

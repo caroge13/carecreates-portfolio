@@ -1,12 +1,7 @@
 import { Contact } from "@/components/Contact";
-import { SectionLayout } from "@/components/SectionLayout";
 
 const ContactPage = () => {
-  return (
-    <SectionLayout>
-      <Contact />
-    </SectionLayout>
-  );
+  return <Contact />;
 };
 
 export default ContactPage;

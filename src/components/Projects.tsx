@@ -5,7 +5,7 @@ import { futureProjects, projects, type Project } from "@/data/projects";
 import { ScrapbookImage } from "@/components/ui/scrapbook-image";
 import { cn } from "@/lib/utils";
 
-const FLIP_DELAY_MS = 420;
+const FLIP_DELAY_MS = 100;
 
 const ProjectFlipCard = ({ project }: { project: Project }) => {
   const [enlarged, setEnlarged] = useState(false);
@@ -57,7 +57,7 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
   return (
     <div
       ref={cardRef}
-      className="perspective-card h-[320px]"
+      className="perspective-card h-[240px]"
       onMouseEnter={startFlip}
       onMouseLeave={resetCard}
       onPointerUp={(event) => {
@@ -71,7 +71,7 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
     >
       <div
         className={cn(
-          "relative h-full w-full preserve-3d transition-transform duration-500 ease-out",
+          "relative h-full w-full preserve-3d transition-transform duration-300 ease-out",
           enlarged && !flipped && "scale-105",
           enlarged && flipped && "scale-105",
         )}
@@ -124,7 +124,7 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
 
 export const Projects = () => {
   return (
-    <section className="relative overflow-hidden bg-background px-6 py-10">
+    <section className="relative overflow-hidden bg-background px-6 pb-16 pt-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-center justify-center gap-20">
           <div className="hidden md:block">
@@ -162,9 +162,9 @@ export const Projects = () => {
           ))}
         </div>
 
-        <div className="mx-auto mt-16 max-w-2xl text-center">
-          <h3 className="mb-3 font-serif text-2xl font-semibold text-foreground">future projects</h3>
-          <div className="space-y-1 text-base text-muted-foreground">
+        <div className="mx-auto mt-16 max-w-2xl">
+          <h3 className="mb-3 text-center font-serif text-2xl font-semibold text-foreground">future projects</h3>
+          <div className="space-y-1 text-left text-base text-muted-foreground">
             {futureProjects.map((project) => (
               <p key={project.name}>
                 <span className="text-foreground">{project.name}</span>

@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SectionTransitionProvider } from "@/context/SectionTransition";
+import { SectionRoute } from "@/components/SectionRoute";
 import Index from "./pages/Index";
 import ProjectsPage from "./pages/ProjectsPage";
 import WorkPage from "./pages/WorkPage";
@@ -25,11 +26,13 @@ const App = () => (
       <BrowserRouter>
         <SectionTransitionProvider>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/work" element={<WorkPage />} />
-            <Route path="/side-quests" element={<SideQuestsPage />} />
-            <Route path="/contact" element={<ContactPage />} />
+            <Route element={<SectionRoute />}>
+              <Route path="/" element={<Index />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/work" element={<WorkPage />} />
+              <Route path="/side-quests" element={<SideQuestsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+            </Route>
             <Route path="/project/:projectId" element={<ProjectDetail />} />
             <Route path="/project/:projectId/architecture" element={<ArchitectureDetail />} />
             <Route path="/project/:projectId/frd" element={<FRDDetail />} />

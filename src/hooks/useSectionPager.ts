@@ -1,167 +1,177 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useSectionTransition } from "@/context/SectionTransition";
 
-const EDGE_THRESHOLD = 8;
-const WHEEL_THRESHOLD = 90;
-const TOUCH_THRESHOLD = 56;
-const SETTLE_MS = 220;
+const BLOCK_PX = 56;
+const RANGE_PX = 280;
+const IDLE_MS = 150;
 
 type UseSectionPagerArgs = {
   enabled: boolean;
-  isHome: boolean;
-  canGoPrev: boolean;
-  canGoNext: boolean;
-  onPrev: () => void;
-  onNext: () => void;
+  prevPath: string | null;
+  nextPath: string | null;
 };
 
-const isAtTop = () => window.scrollY <= EDGE_THRESHOLD;
-
-const isAtBottom = () =>
-  window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - EDGE_THRESHOLD;
-
-const isHorizontalGestureTarget = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return false;
-  return Boolean(target.closest("[data-horizontal-scroll]"));
+const getHorizontalDelta = (event: WheelEvent) => {
+  if (event.shiftKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX)) {
+    return event.deltaY;
+  }
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+    return event.deltaX;
+  }
+  return 0;
 };
 
 export const useSectionPager = ({
   enabled,
-  isHome,
-  canGoPrev,
-  canGoNext,
-  onPrev,
-  onNext,
+  prevPath,
+  nextPath,
 }: UseSectionPagerArgs) => {
-  const [atTop, setAtTop] = useState(true);
-  const [atBottom, setAtBottom] = useState(false);
-  const wheelAccumRef = useRef(0);
-  const lockedRef = useRef(false);
-  const edgeReadyAtRef = useRef(0);
+  const { setScrollTransition, snapScrollTransition, isTransitioning } = useSectionTransition();
+  const accumRef = useRef(0);
+  const directionRef = useRef<"next" | "prev" | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const touchingRef = useRef(false);
+  const horizontalTouchRef = useRef(false);
+  const transitioningRef = useRef(isTransitioning);
+  transitioningRef.current = isTransitioning;
 
-  useEffect(() => {
-    const updateEdges = () => {
-      const top = isAtTop();
-      const bottom = isHome || isAtBottom();
-      setAtTop(top);
-      setAtBottom(bottom);
-    };
-
-    updateEdges();
-    window.addEventListener("scroll", updateEdges, { passive: true });
-    window.addEventListener("resize", updateEdges);
-    return () => {
-      window.removeEventListener("scroll", updateEdges);
-      window.removeEventListener("resize", updateEdges);
-    };
-  }, [isHome]);
+  const canGoPrev = Boolean(prevPath);
+  const canGoNext = Boolean(nextPath);
 
   useEffect(() => {
     if (!enabled) return;
 
-    const resetAccum = () => {
-      wheelAccumRef.current = 0;
+    const clearIdle = () => {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
     };
 
-    const tryNavigate = (direction: "prev" | "next") => {
-      if (lockedRef.current) return;
-      if (direction === "next" && !canGoNext) return;
-      if (direction === "prev" && !canGoPrev) return;
+    const scheduleSnap = () => {
+      clearIdle();
+      idleTimerRef.current = window.setTimeout(() => {
+        if (touchingRef.current) return;
+        snapScrollTransition();
+        accumRef.current = 0;
+        directionRef.current = null;
+      }, IDLE_MS);
+    };
 
-      lockedRef.current = true;
-      resetAccum();
-      if (direction === "next") onNext();
-      else onPrev();
+    const applyAccum = () => {
+      const accum = accumRef.current;
+      const direction = directionRef.current;
+      if (!direction) return;
 
-      window.setTimeout(() => {
-        lockedRef.current = false;
-      }, 700);
+      const target = direction === "next" ? nextPath : prevPath;
+      if (!target) return;
+
+      const magnitude = Math.abs(accum);
+      const progress = magnitude <= BLOCK_PX ? 0 : Math.min(1, (magnitude - BLOCK_PX) / RANGE_PX);
+      setScrollTransition(target, direction, progress);
+    };
+
+    const beginOrContinue = (direction: "next" | "prev", delta: number) => {
+      if (directionRef.current && directionRef.current !== direction) {
+        accumRef.current = 0;
+      }
+      directionRef.current = direction;
+      if (direction === "next") {
+        accumRef.current = Math.max(0, accumRef.current + delta);
+      } else {
+        accumRef.current = Math.min(0, accumRef.current + delta);
+      }
+      applyAccum();
+      scheduleSnap();
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (lockedRef.current) return;
-      if (isHorizontalGestureTarget(event.target) && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      const deltaX = getHorizontalDelta(event);
+      if (deltaX === 0 && accumRef.current === 0) {
         return;
       }
 
-      const top = isAtTop();
-      const bottom = isHome || isAtBottom();
-      const goingDown = event.deltaY > 0;
-      const goingUp = event.deltaY < 0;
-      const atPagingEdge = (goingDown && bottom && canGoNext) || (goingUp && top && canGoPrev);
+      const goingNext = deltaX > 0;
+      const goingPrev = deltaX < 0;
+      const reversing =
+        (directionRef.current === "next" && goingPrev) || (directionRef.current === "prev" && goingNext);
 
-      if (!atPagingEdge) {
-        resetAccum();
+      if (deltaX === 0 && !reversing) {
         return;
       }
 
-      const now = Date.now();
-      if (edgeReadyAtRef.current === 0) {
-        edgeReadyAtRef.current = now + SETTLE_MS;
-      }
-      if (now < edgeReadyAtRef.current) {
+      if ((goingNext && canGoNext) || (goingPrev && canGoPrev) || accumRef.current !== 0) {
         event.preventDefault();
-        return;
-      }
-
-      event.preventDefault();
-      wheelAccumRef.current += event.deltaY;
-
-      if (wheelAccumRef.current >= WHEEL_THRESHOLD) {
-        tryNavigate("next");
-      } else if (wheelAccumRef.current <= -WHEEL_THRESHOLD) {
-        tryNavigate("prev");
+        if (goingNext && canGoNext) beginOrContinue("next", deltaX);
+        else if (goingPrev && canGoPrev) beginOrContinue("prev", deltaX);
+        else if (reversing) beginOrContinue(directionRef.current!, deltaX);
       }
     };
 
     const onTouchStart = (event: TouchEvent) => {
+      touchStartXRef.current = event.touches[0]?.clientX ?? null;
       touchStartYRef.current = event.touches[0]?.clientY ?? null;
+      touchingRef.current = true;
+      horizontalTouchRef.current = false;
+      clearIdle();
     };
 
-    const onTouchEnd = (event: TouchEvent) => {
-      if (touchStartYRef.current === null || lockedRef.current) return;
-      const endY = event.changedTouches[0]?.clientY;
-      if (endY === undefined) return;
+    const onTouchMove = (event: TouchEvent) => {
+      if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+      const currentX = event.touches[0]?.clientX;
+      const currentY = event.touches[0]?.clientY;
+      if (currentX === undefined || currentY === undefined) return;
 
-      const delta = touchStartYRef.current - endY;
-      touchStartYRef.current = null;
+      const stepX = touchStartXRef.current - currentX;
+      const stepY = touchStartYRef.current - currentY;
+      touchStartXRef.current = currentX;
+      touchStartYRef.current = currentY;
 
-      const top = isAtTop();
-      const bottom = isHome || isAtBottom();
+      if (!horizontalTouchRef.current) {
+        if (Math.abs(stepX) <= Math.abs(stepY)) {
+          return;
+        }
+        horizontalTouchRef.current = true;
+      }
 
-      if (delta >= TOUCH_THRESHOLD && bottom && canGoNext) {
-        tryNavigate("next");
-      } else if (delta <= -TOUCH_THRESHOLD && top && canGoPrev) {
-        tryNavigate("prev");
+      const goingNext = stepX > 0;
+      const goingPrev = stepX < 0;
+
+      if ((goingNext && canGoNext) || (goingPrev && canGoPrev) || accumRef.current !== 0) {
+        event.preventDefault();
+        if (goingNext && canGoNext) beginOrContinue("next", stepX);
+        else if (goingPrev && canGoPrev) beginOrContinue("prev", stepX);
       }
     };
 
-    const onScrollReset = () => {
-      const top = isAtTop();
-      const bottom = isHome || isAtBottom();
-      if (!top && !bottom) {
-        edgeReadyAtRef.current = 0;
-        resetAccum();
-      } else if (edgeReadyAtRef.current === 0) {
-        edgeReadyAtRef.current = Date.now() + SETTLE_MS;
+    const onTouchEnd = () => {
+      touchingRef.current = false;
+      touchStartXRef.current = null;
+      touchStartYRef.current = null;
+      horizontalTouchRef.current = false;
+      if (accumRef.current !== 0 || transitioningRef.current) {
+        scheduleSnap();
       }
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("scroll", onScrollReset, { passive: true });
 
     return () => {
+      clearIdle();
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("scroll", onScrollReset);
     };
-  }, [canGoNext, canGoPrev, enabled, isHome, onNext, onPrev]);
+  }, [canGoNext, canGoPrev, enabled, nextPath, prevPath, setScrollTransition, snapScrollTransition]);
 
   return {
-    showUpCue: enabled && canGoPrev && atTop,
-    showDownCue: enabled && canGoNext && (isHome || atBottom),
+    showPrevCue: enabled && canGoPrev,
+    showNextCue: enabled && canGoNext,
   };
 };

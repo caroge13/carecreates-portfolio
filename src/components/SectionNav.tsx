@@ -1,19 +1,23 @@
-import { SECTIONS } from "@/data/sections";
+import { getSectionBackground, SECTIONS } from "@/data/sections";
 import { useSectionTransition } from "@/context/SectionTransition";
 import { useVisitedSections } from "@/hooks/useVisitedSections";
 import { cn } from "@/lib/utils";
 
 type SectionNavProps = {
   currentPath: string;
+  trackVisit?: boolean;
 };
 
-export const SectionNav = ({ currentPath }: SectionNavProps) => {
+export const SectionNav = ({ currentPath, trackVisit = true }: SectionNavProps) => {
   const { navigateWithFade } = useSectionTransition();
-  const { visited } = useVisitedSections(currentPath);
+  const { visited } = useVisitedSections(trackVisit ? currentPath : undefined);
 
   return (
-    <nav aria-label="Section navigation" className="w-full shrink-0 px-4 pt-6 pb-2">
-      <ol className="flex flex-wrap items-end justify-center gap-x-2 gap-y-2 text-base text-foreground">
+    <nav
+      aria-label="Section navigation"
+      className={cn("w-full shrink-0 px-4 pb-3 pt-4", getSectionBackground(currentPath))}
+    >
+      <ol className="flex flex-wrap items-end justify-center gap-x-2 gap-y-2 text-sm text-[hsl(var(--sage-dark))]">
         {SECTIONS.map((section, index) => {
           const isCurrent = section.path === currentPath;
           const isVisited = visited.includes(section.path);
@@ -23,10 +27,8 @@ export const SectionNav = ({ currentPath }: SectionNavProps) => {
               <button
                 type="button"
                 onClick={() => navigateWithFade(section.path)}
-                className={cn(
-                  "flex flex-col items-center whitespace-nowrap bg-transparent p-0 text-base text-foreground transition-opacity",
-                  isCurrent || isVisited ? "opacity-100" : "opacity-40",
-                )}
+                className="flex flex-col items-center whitespace-nowrap bg-transparent p-0 text-sm text-[hsl(var(--sage-dark))] transition-opacity"
+                style={{ opacity: isCurrent || isVisited ? 1 : 0.4 }}
                 aria-current={isCurrent ? "page" : undefined}
               >
                 <span className="mb-1 flex h-3 items-center justify-center">
@@ -37,7 +39,7 @@ export const SectionNav = ({ currentPath }: SectionNavProps) => {
                 <span>{section.label}</span>
               </button>
               {index < SECTIONS.length - 1 ? (
-                <span className="pb-0.5 text-foreground/70" aria-hidden="true">
+                <span className="pb-0.5 text-[hsl(var(--sage-dark))]/70" aria-hidden="true">
                   ·
                 </span>
               ) : null}

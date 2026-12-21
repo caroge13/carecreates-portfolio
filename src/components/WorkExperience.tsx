@@ -44,7 +44,7 @@ const workExperiences = [
 
 export const WorkExperience = () => {
   return (
-    <section className="relative overflow-hidden bg-card px-6 py-10">
+    <section className="relative overflow-hidden bg-card px-6 pb-16 pt-8">
       <div className="mx-auto max-w-4xl">
         <div className="mb-12 flex items-center justify-center gap-4">
           <h2 className="text-center font-serif text-4xl font-bold text-foreground md:text-5xl">

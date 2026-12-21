@@ -1,12 +1,7 @@
 import { SideQuests } from "@/components/SideQuests";
-import { SectionLayout } from "@/components/SectionLayout";
 
 const SideQuestsPage = () => {
-  return (
-    <SectionLayout>
-      <SideQuests />
-    </SectionLayout>
-  );
+  return <SideQuests />;
 };
 
 export default SideQuestsPage;

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ScrapbookImage } from "@/components/ui/scrapbook-image";
 import { useSectionTransition } from "@/context/SectionTransition";
 
@@ -71,9 +71,9 @@ export const Hero = () => {
           />
         </div>
 
-        <div className="relative z-10 animate-float">
-          <ArrowDown
-            className="mx-auto h-6 w-6 cursor-pointer text-muted-foreground"
+        <div className="relative z-10">
+          <ArrowRight
+            className="mx-auto h-6 w-6 cursor-pointer text-muted-foreground/45 transition-colors hover:text-muted-foreground"
             onClick={() => navigateWithFade("/projects")}
           />
         </div>

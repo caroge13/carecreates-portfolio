@@ -1,18 +1,19 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const SHOW_AFTER_PX = 24;
 
 export const BackToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show button when scrolled past hero section (approximately 100vh)
-      const heroHeight = window.innerHeight;
-      setIsVisible(window.scrollY > heroHeight);
+      setIsVisible(window.scrollY > SHOW_AFTER_PX);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -25,11 +26,10 @@ export const BackToTop = () => {
   return (
     <Button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 z-50 rounded-full w-12 h-12 p-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-primary hover:bg-primary/90"
+      className="fixed bottom-8 right-8 z-50 h-12 w-12 rounded-full bg-primary p-0 shadow-lg transition-all duration-300 hover:bg-primary/90 hover:shadow-xl"
       aria-label="Back to top"
     >
-      <ArrowUp className="w-5 h-5" />
+      <ArrowUp className="h-5 w-5" />
     </Button>
   );
 };
-

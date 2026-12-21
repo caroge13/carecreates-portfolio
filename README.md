@@ -1,6 +1,6 @@
 # Portfolio Website - Caroline Ge
 
-A personal portfolio website showcasing my work, projects, and experiences!
+A personal portfolio website showcasing my work, projects, and experiences! Currently building a new one that's closer to my style now, but all info is updated on this one :)
 
 ## 🎨 Features
 

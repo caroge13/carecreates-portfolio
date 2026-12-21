@@ -1,12 +1,7 @@
 import { WorkExperience } from "@/components/WorkExperience";
-import { SectionLayout } from "@/components/SectionLayout";
 
 const WorkPage = () => {
-  return (
-    <SectionLayout>
-      <WorkExperience />
-    </SectionLayout>
-  );
+  return <WorkExperience />;
 };
 
 export default WorkPage;

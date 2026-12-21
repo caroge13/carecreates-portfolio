@@ -10,8 +10,19 @@ export type SectionPath = (typeof SECTIONS)[number]["path"];
 
 export const VISITED_SECTIONS_KEY = "visited-sections";
 
+const SECTION_BACKGROUNDS: Record<SectionPath, "bg-background" | "bg-card"> = {
+  "/": "bg-background",
+  "/projects": "bg-background",
+  "/work": "bg-card",
+  "/side-quests": "bg-background",
+  "/contact": "bg-card",
+};
+
 export const isSectionPath = (path: string): path is SectionPath =>
   SECTIONS.some((section) => section.path === path);
+
+export const getSectionBackground = (path: string) =>
+  isSectionPath(path) ? SECTION_BACKGROUNDS[path] : "bg-background";
 
 export const getSectionIndex = (path: string) =>
   SECTIONS.findIndex((section) => section.path === path);

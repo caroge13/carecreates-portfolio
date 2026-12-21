@@ -4,8 +4,13 @@ import { Link } from "react-router-dom";
 
 export const Contact = () => {
   return (
-    <section className="flex min-h-[calc(100vh-6rem)] items-center bg-card px-6 py-10">
+    <section className="flex min-h-[calc(100vh-14rem)] items-center bg-card px-6 pb-16 pt-8">
       <div className="mx-auto w-full max-w-4xl text-center">
+        <img
+          src="/me1.jpg"
+          alt="Caroline"
+          className="mx-auto mb-6 aspect-square w-[min(21rem,100%)] rounded-full object-cover shadow-warm-md md:w-70"
+        />
         <h2 className="mb-6 font-serif text-4xl font-bold text-foreground md:text-5xl">
           let's connect :)
         </h2>
