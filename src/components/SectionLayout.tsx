@@ -22,6 +22,7 @@ export const SectionLayout = ({ children, fitViewport = false }: SectionLayoutPr
   const { progress, targetPath, isTransitioning, isAnimating, navigateWithFade } = useSectionTransition();
   const { prev, next } = getAdjacentSections(location.pathname);
   const isHome = location.pathname === "/";
+  const isContact = location.pathname === "/contact";
   const IncomingPage = targetPath ? getSectionPage(targetPath) : null;
   const pageBackground = getSectionBackground(location.pathname);
   const incomingBackground = getSectionBackground(targetPath ?? location.pathname);
@@ -52,7 +53,7 @@ export const SectionLayout = ({ children, fitViewport = false }: SectionLayoutPr
       >
         <SectionNav currentPath={location.pathname} />
 
-        <div className={cn("flex min-h-0 flex-1 flex-col px-10 md:px-14", !fitViewport && "pb-16")}>
+        <div className={cn("flex min-h-0 flex-1 flex-col px-10 md:px-14", !fitViewport && !isContact && "pb-16")}>
           {children}
         </div>
       </div>
@@ -86,11 +87,11 @@ export const SectionLayout = ({ children, fitViewport = false }: SectionLayoutPr
         >
           <div
             className={cn(
-              targetPath === "/" ? "flex h-screen flex-col overflow-hidden" : "min-h-screen",
+              targetPath === "/" || targetPath === "/contact" ? "flex h-screen flex-col overflow-hidden" : "min-h-screen",
             )}
           >
             <SectionNav currentPath={targetPath ?? location.pathname} trackVisit={false} />
-            <div className={cn("flex min-h-0 flex-1 flex-col px-10 md:px-14", targetPath !== "/" && "pb-16")}>
+            <div className={cn("flex min-h-0 flex-1 flex-col px-10 md:px-14", targetPath !== "/" && targetPath !== "/contact" && "pb-16")}>
               <IncomingPage />
             </div>
           </div>

@@ -3,12 +3,12 @@ import { ArrowLeft, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const Resume = () => {
-  const resumePath = "/SYCarolineGe_Resume.pdf";
+  const resumePath = "/CarolineGe_Resume.pdf";
 
   const handleDownload = () => {
     const link = document.createElement("a");
     link.href = resumePath;
-    link.download = "SYCarolineGe_Resume.pdf";
+    link.download = "CarolineGe_Resume.pdf";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -18,10 +18,10 @@ const Resume = () => {
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="mb-6">
-          <Link to="/">
+          <Link to="/contact">
             <Button variant="ghost">
               <ArrowLeft className="w-4 h-4 mr-2" />
-              back to home
+              back to contact
             </Button>
           </Link>
         </div>

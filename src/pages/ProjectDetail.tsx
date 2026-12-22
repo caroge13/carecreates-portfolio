@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Github, Figma, ExternalLink } from "lucide-react";
-import { getProjectById } from "@/data/projects";
+import { ArrowLeft, Github, Figma, ExternalLink, Presentation } from "lucide-react";
+import { getProjectById, type ProjectContentValue } from "@/data/projects";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -9,17 +9,141 @@ import { ScrapbookImage } from "@/components/ui/scrapbook-image";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 
-const lifecycleSteps = [
-  "discovery",
-  "user research",
-  "feature prioritization & specification",
-  "MVP success metrics",
-  "design",
-  "development",
-  "mvp & testing",
-  "metrics",
-  "iterations & improvements"
-];
+const isUsableLink = (link?: string) => Boolean(link && !link.includes("placeholder"));
+
+const getDeckEmbedUrl = (link?: string) => {
+  if (!isUsableLink(link) || !link) return null;
+
+  const googleMatch = link.match(/docs\.google\.com\/presentation\/d\/([^/]+)/);
+  if (googleMatch) {
+    return `https://docs.google.com/presentation/d/${googleMatch[1]}/embed?start=false&loop=false&delayms=3000`;
+  }
+
+  const figmaMatch = link.match(/figma\.com\/(deck|slides)\/([0-9a-zA-Z]{22,128})/);
+  if (figmaMatch) {
+    return `https://embed.figma.com/${figmaMatch[1]}/${figmaMatch[2]}?embed-host=share`;
+  }
+
+  return null;
+};
+
+const getDocEmbedUrl = (link?: string) => {
+  if (!isUsableLink(link) || !link) return null;
+
+  const googleMatch = link.match(/docs\.google\.com\/document\/d\/([^/]+)/);
+  if (googleMatch) {
+    return `https://docs.google.com/document/d/${googleMatch[1]}/preview`;
+  }
+
+  return null;
+};
+
+type ContentItem = {
+  main: string;
+  subItems?: string[];
+  numberedItems?: Array<{ main: string; subItems?: string[] }>;
+  image?: string;
+  table?: { rows: string[][] };
+};
+
+const renderContentBody = (content: ProjectContentValue) => {
+  if (Array.isArray(content)) {
+    return (
+      <ul className="space-y-2 text-muted-foreground">
+        {content.map((item, idx) => {
+          if (typeof item === "object" && item !== null && "main" in item) {
+            const itemWithSub = item as ContentItem;
+            return (
+              <li key={idx} className="space-y-1">
+                <div className="flex items-start">
+                  <span className="mr-2 text-primary">•</span>
+                  <span>{itemWithSub.main}</span>
+                </div>
+                {itemWithSub.subItems && itemWithSub.subItems.length > 0 && (
+                  <ul className="ml-6 space-y-1">
+                    {itemWithSub.subItems.map((subItem, subIdx) => (
+                      <li key={subIdx} className="flex items-start text-sm text-muted-foreground/80">
+                        <span className="mr-2 text-primary">◦</span>
+                        <span>{subItem}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {itemWithSub.numberedItems && itemWithSub.numberedItems.length > 0 && (
+                  <ol className="ml-6 list-inside list-decimal space-y-2">
+                    {itemWithSub.numberedItems.map((numberedItem, numIdx) => (
+                      <li key={numIdx} className="space-y-1">
+                        <span className="text-muted-foreground">{numberedItem.main}</span>
+                        {numberedItem.subItems && numberedItem.subItems.length > 0 && (
+                          <ul className="ml-6 mt-1 space-y-1">
+                            {numberedItem.subItems.map((subItem, subIdx) => (
+                              <li key={subIdx} className="flex items-start text-sm text-muted-foreground/80">
+                                <span className="mr-2 text-primary">◦</span>
+                                <span>{subItem}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {itemWithSub.table && (
+                  <div className="ml-6 mt-3 overflow-x-auto">
+                    <Table>
+                      {itemWithSub.table.rows.length > 0 && (
+                        <TableHeader>
+                          <TableRow>
+                            {itemWithSub.table.rows[0].map((header, headerIdx) => (
+                              <TableHead key={headerIdx} className="font-semibold text-foreground">
+                                {header}
+                              </TableHead>
+                            ))}
+                          </TableRow>
+                        </TableHeader>
+                      )}
+                      <TableBody>
+                        {itemWithSub.table.rows.slice(1).map((row, rowIdx) => (
+                          <TableRow key={rowIdx}>
+                            {row.map((cell, cellIdx) => (
+                              <TableCell key={cellIdx} className="align-top text-muted-foreground">
+                                {cell}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+                {itemWithSub.image && (
+                  <div className="ml-6 mt-3">
+                    <img
+                      src={itemWithSub.image}
+                      alt=""
+                      className={`rounded-lg shadow-warm-md ${
+                        itemWithSub.image.includes("User Journey") ? "w-full max-w-4xl" : "max-w-md"
+                      }`}
+                    />
+                  </div>
+                )}
+              </li>
+            );
+          }
+
+          return (
+            <li key={idx} className="flex items-start">
+              <span className="mr-2 text-primary">•</span>
+              <span>{item as string}</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  return <p className="text-muted-foreground">{content}</p>;
+};
 
 const ProjectDetail = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -31,10 +155,10 @@ const ProjectDetail = () => {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="text-center">
-          <h1 className="font-serif text-4xl font-bold text-foreground mb-4">project not found</h1>
-          <p className="text-muted-foreground mb-6">the project you're looking for doesn't exist :(</p>
+          <h1 className="mb-4 font-serif text-4xl font-bold text-foreground">project not found</h1>
+          <p className="mb-6 text-muted-foreground">the project you're looking for doesn't exist :(</p>
           <Link to="/">
             <Button variant="outline">back to home</Button>
           </Link>
@@ -43,89 +167,88 @@ const ProjectDetail = () => {
     );
   }
 
+  const showGithub = isUsableLink(project.githubLink);
+  const showFigma = isUsableLink(project.figmaLink);
+  const showWebsite = isUsableLink(project.websiteLink);
+  const showDeck = isUsableLink(project.deckLink);
+  const deckEmbedUrl = getDeckEmbedUrl(project.deckLink);
+  const docEmbedUrl = getDocEmbedUrl(project.docLink);
+  const contentKeys = Object.keys(project.projectContent || {});
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-6 py-12">
-        {/* Header */}
+      <div className="mx-auto max-w-4xl px-6 py-12">
         <div className="mb-8">
           <Link to="/projects">
             <Button variant="ghost" className="mb-6">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="mr-2 h-4 w-4" />
               back to projects
             </Button>
           </Link>
-          
-          <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
+
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
+              <h1 className="mb-3 font-serif text-4xl font-bold text-foreground md:text-5xl">
                 {project.title}
               </h1>
-              <Badge 
+              <Badge
                 variant={project.status === "completed" ? "default" : "secondary"}
                 className={
-                  project.status === "completed" 
-                    ? "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30"
-                    : "bg-orange-500/20 text-orange-700 dark:text-orange-400 border-orange-500/30"
+                  project.status === "completed"
+                    ? "border-green-500/30 bg-green-500/20 text-green-700 dark:text-green-400"
+                    : "border-orange-500/30 bg-orange-500/20 text-orange-700 dark:text-orange-400"
                 }
               >
                 {project.status === "in progress" ? (
                   <>
                     {project.status}
-                    {project.lifecycleStep && (
-                      <span className="ml-1">• {project.lifecycleStep}</span>
-                    )}
+                    {project.lifecycleStep && <span className="ml-1">• {project.lifecycleStep}</span>}
                   </>
                 ) : (
                   project.status
                 )}
               </Badge>
             </div>
-            
-            <div className="flex gap-2">
-              <a 
-                href={project.githubLink || "#"} 
-                target={project.githubLink && !project.githubLink.includes("placeholder") ? "_blank" : undefined}
-                rel={project.githubLink && !project.githubLink.includes("placeholder") ? "noopener noreferrer" : undefined}
-                onClick={(e) => {
-                  if (!project.githubLink || project.githubLink.includes("placeholder")) {
-                    e.preventDefault();
-                  }
-                }}
-                className={!project.githubLink || project.githubLink.includes("placeholder") ? "pointer-events-none" : ""}
-              >
-                <Button 
-                  variant="outline" 
-                  className={`gap-2 ${!project.githubLink || project.githubLink.includes("placeholder") ? "opacity-40" : ""}`}
-                  disabled={!project.githubLink || project.githubLink.includes("placeholder")}
-                >
-                  <Github className="w-4 h-4" />
-                  github
-                </Button>
-              </a>
-              <a 
-                href={project.figmaLink || "#"} 
-                target={project.figmaLink && !project.figmaLink.includes("placeholder") ? "_blank" : undefined}
-                rel={project.figmaLink && !project.figmaLink.includes("placeholder") ? "noopener noreferrer" : undefined}
-                onClick={(e) => {
-                  if (!project.figmaLink || project.figmaLink.includes("placeholder")) {
-                    e.preventDefault();
-                  }
-                }}
-                className={!project.figmaLink || project.figmaLink.includes("placeholder") ? "pointer-events-none" : ""}
-              >
-                <Button 
-                  variant="outline" 
-                  className={`gap-2 ${!project.figmaLink || project.figmaLink.includes("placeholder") ? "opacity-40" : ""}`}
-                  disabled={!project.figmaLink || project.figmaLink.includes("placeholder")}
-                  >
-                    <Figma className="w-4 h-4" />
+
+            <div className="flex flex-wrap gap-2">
+              {showGithub ? (
+                <a href={project.githubLink} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="gap-2">
+                    <Github className="h-4 w-4" />
+                    github
+                  </Button>
+                </a>
+              ) : null}
+
+              {showFigma ? (
+                <a href={project.figmaLink} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="gap-2">
+                    <Figma className="h-4 w-4" />
                     figma
                   </Button>
-              </a>
+                </a>
+              ) : null}
+
+              {showWebsite ? (
+                <a href={project.websiteLink} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="gap-2">
+                    <ExternalLink className="h-4 w-4" />
+                    the app
+                  </Button>
+                </a>
+              ) : null}
+
+              {showDeck ? (
+                <a href={project.deckLink} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="gap-2">
+                    <Presentation className="h-4 w-4" />
+                    slidedeck
+                  </Button>
+                </a>
+              ) : null}
             </div>
           </div>
-          
-          {/* Main project image */}
+
           <div className="mb-6 flex justify-center">
             <ScrapbookImage
               src={project.image}
@@ -133,17 +256,26 @@ const ProjectDetail = () => {
               size="lg"
             />
           </div>
-          
-          <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+
+          <p className="mb-6 text-lg leading-relaxed text-muted-foreground">
             {project.description}
           </p>
-          
-          <div className="mb-6">
-            <p className="text-sm font-medium text-secondary mb-2">Impact:</p>
-            <p className="text-base text-muted-foreground">{project.impact}</p>
-          </div>
-          
-          <div className="flex flex-wrap gap-2 mb-8">
+
+          {project.vision ? (
+            <div className="mb-6">
+              <p className="mb-2 text-sm font-medium text-secondary">Vision:</p>
+              <p className="text-base text-muted-foreground">{project.vision}</p>
+            </div>
+          ) : null}
+
+          {project.impact ? (
+            <div className="mb-6">
+              <p className="mb-2 text-sm font-medium text-secondary">Impact:</p>
+              <p className="text-base text-muted-foreground">{project.impact}</p>
+            </div>
+          ) : null}
+
+          <div className="mb-8 flex flex-wrap gap-2">
             {project.skills.map((skill, idx) => (
               <Badge key={idx} variant="secondary" className="bg-primary/20 text-foreground">
                 {skill}
@@ -152,263 +284,90 @@ const ProjectDetail = () => {
           </div>
         </div>
 
-        <Separator className="mb-8" />
+        {contentKeys.length > 0 ? (
+          <>
+            <Separator className="mb-8" />
 
-        {/* Project Lifecycle Documentation */}
-        <div className="space-y-12">
-          <h2 className="font-serif text-3xl font-bold text-foreground mb-8">
-            project lifecycle
-          </h2>
-          
-          {(() => {
-            // Get lifecycle steps directly from the project's lifecycleContent
-            // Each project defines its own custom lifecycle steps
-            const projectLifecycleSteps = project.lifecycleContent 
-              ? Object.keys(project.lifecycleContent).filter(key => key !== "tracking note") // Exclude tracking note as it's displayed within MVP success metrics
-              : [];
-            
-            // Map custom content keys to display names (optional - for prettier titles)
-            const stepDisplayNames: { [key: string]: string } = {
-              "problem statement": "problem statement",
-              "unique value proposition": "unique value proposition",
-              "mvp success metrics": "MVP success metrics",
-              "MVP success metrics": "MVP success metrics",
-              "design notes": "design",
-              "development - systems architecture": "development",
-              "functional improvements & iterations": "iterations & improvements"
-            };
-            
-            return projectLifecycleSteps.map((stepKey, index) => {
-              const step = stepDisplayNames[stepKey] || stepKey;
-              const content = project.lifecycleContent![stepKey];
-              
-              // Check if this is the current step (for status indicators)
-              const stepLower = step.toLowerCase();
-              const projectStepLower = (project.lifecycleStep || "").toLowerCase();
-              const isCurrentStep = project.status === "in progress" && 
-                (projectStepLower.includes(stepLower) || stepLower.includes(projectStepLower));
-              
-              // Check if step is completed
-              const isCompleted = project.status === "completed" || 
-                (project.status === "in progress" && !isCurrentStep && 
-                 projectLifecycleSteps.findIndex((key) => {
-                   const keyLower = (stepDisplayNames[key] || key).toLowerCase();
-                   return projectStepLower.includes(keyLower) || keyLower.includes(projectStepLower);
-                 }) > index);
-              
-              return (
-              <div key={stepKey} className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold ${
-                  isCurrentStep
-                    ? "bg-orange-500/20 text-orange-700 dark:text-orange-400"
-                    : isCompleted
-                    ? "bg-green-500/20 text-green-700 dark:text-green-400"
-                    : "bg-muted text-muted-foreground"
-                }`}>
-                  {index + 1}
-                </div>
-                <h3 className="font-serif text-2xl font-bold text-foreground">
-                  {step}
-                </h3>
-                {isCurrentStep && (
-                  <Badge variant="secondary" className="bg-orange-500/20 text-orange-700 dark:text-orange-400">
-                    current step
-                  </Badge>
-                )}
-              </div>
-              
-              <div className="ml-11 pl-4 border-l-2 border-border min-h-[100px] space-y-4">
-                {(() => {
-                  // Use content directly from the project's lifecycleContent
-                  const isDevelopment = stepKey.toLowerCase().includes("development");
-                  const hasArchitecture = project.architectureContent;
-                  const isFRD = stepKey.toLowerCase().includes("feature specification") || stepKey.toLowerCase().includes("frd");
-                  const hasFRD = project.frdContent;
-                  const isSlideDeck = stepKey.toLowerCase().includes("slidedeck") || stepKey.toLowerCase().includes("slide deck");
-                  
-                  if (Array.isArray(content)) {
-                    // Check if array contains objects with main/subItems structure
-                    return (
-                      <div className="space-y-4">
-                        <ul className="text-muted-foreground space-y-2">
-                          {content.map((item, idx) => {
-                            if (typeof item === 'object' && item !== null && 'main' in item) {
-                              const itemWithSub = item as { 
-                                main: string; 
-                                subItems?: string[]; 
-                                numberedItems?: Array<{ main: string; subItems?: string[] }>;
-                                image?: string;
-                                table?: { rows: string[][] };
-                              };
-                              return (
-                                <li key={idx} className="space-y-1">
-                                  <div className="flex items-start">
-                                    <span className="text-primary mr-2">•</span>
-                                    <span>{itemWithSub.main}</span>
-                                  </div>
-                                  {itemWithSub.subItems && itemWithSub.subItems.length > 0 && (
-                                    <ul className="ml-6 space-y-1">
-                                      {itemWithSub.subItems.map((subItem, subIdx) => (
-                                        <li key={subIdx} className="flex items-start text-sm text-muted-foreground/80">
-                                          <span className="text-primary mr-2">◦</span>
-                                          <span>{subItem}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  )}
-                                  {itemWithSub.numberedItems && itemWithSub.numberedItems.length > 0 && (
-                                    <ol className="ml-6 space-y-2 list-decimal list-inside">
-                                      {itemWithSub.numberedItems.map((numberedItem, numIdx) => (
-                                        <li key={numIdx} className="space-y-1">
-                                          <span className="text-muted-foreground">{numberedItem.main}</span>
-                                          {numberedItem.subItems && numberedItem.subItems.length > 0 && (
-                                            <ul className="ml-6 mt-1 space-y-1">
-                                              {numberedItem.subItems.map((subItem, subIdx) => (
-                                                <li key={subIdx} className="flex items-start text-sm text-muted-foreground/80">
-                                                  <span className="text-primary mr-2">◦</span>
-                                                  <span>{subItem}</span>
-                                                </li>
-                                              ))}
-                                            </ul>
-                                          )}
-                                        </li>
-                                      ))}
-                                    </ol>
-                                  )}
-                                  {itemWithSub.table && (
-                                    <div className="ml-6 mt-3 overflow-x-auto">
-                                      <Table>
-                                        {itemWithSub.table.rows.length > 0 && (
-                                          <TableHeader>
-                                            <TableRow>
-                                              {itemWithSub.table.rows[0].map((header, headerIdx) => (
-                                                <TableHead key={headerIdx} className="text-foreground font-semibold">
-                                                  {header}
-                                                </TableHead>
-                                              ))}
-                                            </TableRow>
-                                          </TableHeader>
-                                        )}
-                                        <TableBody>
-                                          {itemWithSub.table.rows.slice(1).map((row, rowIdx) => (
-                                            <TableRow key={rowIdx}>
-                                              {row.map((cell, cellIdx) => (
-                                                <TableCell key={cellIdx} className="text-muted-foreground align-top">
-                                                  {cell}
-                                                </TableCell>
-                                              ))}
-                                            </TableRow>
-                                          ))}
-                                        </TableBody>
-                                      </Table>
-                                    </div>
-                                  )}
-                                  {itemWithSub.image && (
-                                    <div className="ml-6 mt-3">
-                                      <img 
-                                        src={itemWithSub.image} 
-                                        alt="" 
-                                        className={`rounded-lg shadow-warm-md ${
-                                          itemWithSub.image.includes("User Journey") 
-                                            ? "max-w-4xl w-full" 
-                                            : "max-w-md"
-                                        }`}
-                                      />
-                                    </div>
-                                  )}
-                                </li>
-                              );
-                            } else {
-                              return (
-                                <li key={idx} className="flex items-start">
-                                  <span className="text-primary mr-2">•</span>
-                                  <span>{item as string}</span>
-                                </li>
-                              );
-                            }
-                          })}
-                        </ul>
-                    {/* Display tracking note if it exists and we're showing MVP success metrics */}
-                    {project.lifecycleContent?.["tracking note"] && (stepKey === "MVP success metrics" || stepKey === "mvp success metrics") && (
-                      <p className="text-muted-foreground mt-4 italic">
-                        {typeof project.lifecycleContent["tracking note"] === 'string' ? project.lifecycleContent["tracking note"] : ''}
-                      </p>
-                    )}
-                    {/* BrainStation strategy slidedeck embed */}
-                    {project.id === "brainstation-course-project" && isSlideDeck && (
-                      <div className="mt-6">
-                        <p className="text-sm text-muted-foreground mb-2">
-                          Strategy submission slidedeck:
-                        </p>
-                        <AspectRatio ratio={16 / 9} className="border border-border rounded-lg overflow-hidden bg-muted">
+            <div className="space-y-12">
+              {contentKeys.map((sectionKey, index) => {
+                const content = project.projectContent![sectionKey];
+                const isSlideDeck =
+                  sectionKey.toLowerCase().includes("slidedeck") ||
+                  sectionKey.toLowerCase().includes("slide deck");
+                const isDevelopment = sectionKey.toLowerCase().includes("development");
+                const isFRD =
+                  sectionKey.toLowerCase().includes("feature specification") ||
+                  sectionKey.toLowerCase().includes("frd") ||
+                  sectionKey.toLowerCase().includes("requirements document");
+
+                return (
+                  <div key={sectionKey} className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted font-semibold text-muted-foreground">
+                        {index + 1}
+                      </div>
+                      <h3 className="font-serif text-2xl font-bold text-foreground">{sectionKey}</h3>
+                    </div>
+
+                    <div className="min-h-[100px] space-y-4 border-l-2 border-border ml-11 pl-4">
+                      {renderContentBody(content)}
+
+                      {isSlideDeck && deckEmbedUrl ? (
+                        <AspectRatio
+                          ratio={16 / 9}
+                          className="overflow-hidden rounded-lg border border-border bg-muted"
+                        >
                           <iframe
-                            src="https://embed.figma.com/slides/K1kNXnfFxykI7URnJ6wDrw/BrainStation---Strategy-Presentation?node-id=0-1&embed-host=share"
+                            src={deckEmbedUrl}
+                            title={`${project.title} slidedeck`}
                             allowFullScreen
-                            className="w-full h-full"
+                            className="h-full w-full"
                             style={{ border: "1px solid rgba(0, 0, 0, 0.1)" }}
                           />
                         </AspectRatio>
-                      </div>
-                    )}
-                        {isDevelopment && hasArchitecture && (
-                          <Link 
-                            to={`/project/${project.id}/architecture`}
-                            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium mt-4"
-                          >
-                            <span>detailed architecture documentation</span>
-                            <ExternalLink className="w-4 h-4" />
-                          </Link>
-                        )}
-                        {isFRD && hasFRD && (
-                          <Link 
-                            to={`/project/${project.id}/frd`}
-                            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium mt-4"
-                          >
-                            <span>feature requirements document (FRD)</span>
-                            <ExternalLink className="w-4 h-4" />
-                          </Link>
-                        )}
-                      </div>
-                    );
-                  }
-                  
-                  return (
-                    <div className="space-y-4">
-                      <p className="text-muted-foreground">
-                        {content}
-                      </p>
-                      {isDevelopment && hasArchitecture && (
-                        <Link 
+                      ) : null}
+
+                      {isFRD && docEmbedUrl ? (
+                        <div className="h-[min(80vh,720px)] overflow-hidden rounded-lg border border-border bg-muted">
+                          <iframe
+                            src={docEmbedUrl}
+                            title={`${project.title} product requirements document`}
+                            allowFullScreen
+                            className="h-full w-full"
+                            style={{ border: "1px solid rgba(0, 0, 0, 0.1)" }}
+                          />
+                        </div>
+                      ) : null}
+
+                      {isDevelopment && project.architectureContent ? (
+                        <Link
                           to={`/project/${project.id}/architecture`}
-                          className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium"
+                          className="inline-flex items-center gap-2 font-medium text-primary transition-colors hover:text-primary/80"
                         >
                           <span>detailed architecture documentation</span>
-                          <ExternalLink className="w-4 h-4" />
+                          <ExternalLink className="h-4 w-4" />
                         </Link>
-                      )}
-                      {isFRD && hasFRD && (
-                        <Link 
+                      ) : null}
+
+                      {isFRD && project.frdContent ? (
+                        <Link
                           to={`/project/${project.id}/frd`}
-                          className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium"
+                          className="inline-flex items-center gap-2 font-medium text-primary transition-colors hover:text-primary/80"
                         >
                           <span>feature requirements document (FRD)</span>
-                          <ExternalLink className="w-4 h-4" />
+                          <ExternalLink className="h-4 w-4" />
                         </Link>
-                      )}
+                      ) : null}
                     </div>
-                  );
-                })()}
-              </div>
-              </div>
-              );
-            });
-          })()}
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
 };
 
 export default ProjectDetail;
-

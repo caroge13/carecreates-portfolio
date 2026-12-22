@@ -19,8 +19,25 @@ export const SideQuests = () => {
             >
               <img src={quest.image} alt={quest.name} className="h-44 w-full object-cover" />
               <div className="p-5">
-                <h3 className="mb-2 font-serif text-2xl font-semibold text-foreground">{quest.name}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{quest.description}</p>
+                <h3 className="font-serif text-2xl font-semibold text-foreground">{quest.name}</h3>
+                <p className="mb-2 text-sm font-medium text-primary">{quest.role}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {"href" in quest && quest.href ? (
+                    <>
+                      one of Canada's largest hackathons!{" "}
+                      <a
+                        href={quest.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary underline-offset-2 hover:underline"
+                      >
+                        read more here
+                      </a>
+                    </>
+                  ) : (
+                    quest.description
+                  )}
+                </p>
               </div>
             </article>
           ))}

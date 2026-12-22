@@ -15,11 +15,11 @@ export const Hero = () => {
           </span>
         </div>
 
-        <div className="absolute top-[-8px] right-0 z-0 hidden opacity-90 md:right-[-120px] md:block">
+        <div className="absolute top-[-8px] right-0 z-0 hidden opacity-90 md:right-[-180px] md:block">
           <ScrapbookImage
-            src="/me1.jpg"
+            src="/aboutme_headshot.jpg"
             alt="Caroline's photo"
-            arrowText="that's me!"
+            arrowText="me when i'm standing on business!"
             arrowDirection="top-right"
             size="sm"
           />
@@ -37,7 +37,7 @@ export const Hero = () => {
         </p>
 
         <p className="relative z-10 mx-auto mb-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          i'm caroline, or care to my friends. i love being creative, and i'm happiest around hobbies, nature, people, and conversations about any of the three.
+          my friends call me care. i love being creative, and i'm happiest around hobbies, nature, people, and conversations about any of the three.
         </p>
 
         <div className="relative z-10 mb-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -58,7 +58,7 @@ export const Hero = () => {
           </Button>
         </div>
 
-        <div className="absolute bottom-[-8px] left-0 z-0 hidden opacity-90 md:left-[-100px] md:block">
+        <div className="absolute bottom-[-8px] left-0 z-0 hidden opacity-90 md:left-[-160px] md:block">
           <ScrapbookImage
             src="/hero_puppers.jpg"
             alt="Puppy snapshot"

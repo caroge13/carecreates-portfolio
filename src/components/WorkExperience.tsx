@@ -5,40 +5,32 @@ const workExperiences = [
     role: "Product Design Intern",
     company: "Lilac Care",
     period: "October 2026 - December 2026",
-    image: "/rbc.jpg",
-    description: [
-      "some cute description here"
-    ]
+    image: "/tranquilo_work.jpg",
+    description: "Designed and improved app features to make therapy exercises more interactive, accessible, engaging, and intuitive. Also worked on making the client and therapist dashboards easier to navigate and use."
   },
 
   {
     role: "Associate Consultant Intern",
     company: "Mastercard Inc.",
     period: "May 2026 - August 2026",
-    image: "/rbc.jpg",
-    description: [
-      "some cute description here"
-    ]
+    image: "/mastercard_work.jpg",
+    description: "Worked with a Fortune 500 retailer and US-based credit union to solve business problems using data and analytics (Mastercard's Test and Learn platform). Ran experiments, analyzed customer behaviour, and helped turn findings into recommendations. I also got to present to senior leadership and visit clients onsite."
   },
 
   {
-    role: "Operations Analyst",
+    role: "Product Operations Analyst Intern",
     company: "Royal Bank of Canada",
     period: "May 2025 - August 2025",
-    image: "/rbc.jpg",
-    description: [
-      "some cute description here"
-    ]
+    image: "/rbc_work.png",
+    description: "Worked on strategy and data analytics teams, launching a new intake process across teams. Built Tableau dashboards to analyze cost savings from automation initiatives."
   },
 
   {
     role: "Internal Audit Intern",
     company: "Prairie Payments Joint Venture",
     period: "May 2024 - December 2024",
-    image: "/ppjv.jpg",
-    description: [
-      "some cute description here"
-    ]
+    image: "/ppjv_work.jpg",
+    description: "Worked with different teams to understand how their processes worked and where they could improve. Conducted audits and recommended changes to reduce risks and make operations more efficient."
   }
 ];
 
@@ -87,14 +79,7 @@ export const WorkExperience = () => {
                   <p className="font-medium text-secondary">{exp.company}</p>
                 </div>
 
-                <ul className="space-y-2 pr-24">
-                  {exp.description.map((item, idx) => (
-                    <li key={idx} className="flex items-start text-muted-foreground">
-                      <span className="mr-2 text-primary">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="pr-24 text-muted-foreground">{exp.description}</p>
               </div>
             </div>
           ))}
