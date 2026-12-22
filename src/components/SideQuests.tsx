@@ -1,5 +1,27 @@
 import { sideQuests } from "@/data/sideQuests";
 
+const QuestDescriptionWithLink = ({ description, href }: { description: string; href: string }) => {
+  const match = description.match(/^(.*?)(read more here)\s*$/i);
+
+  if (!match) {
+    return description;
+  }
+
+  return (
+    <>
+      {match[1]}
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary underline-offset-2 hover:underline"
+      >
+        {match[2]}
+      </a>
+    </>
+  );
+};
+
 export const SideQuests = () => {
   return (
     <section className="relative bg-background px-6 pb-16 pt-8">
@@ -23,17 +45,7 @@ export const SideQuests = () => {
                 <p className="mb-2 text-sm font-medium text-primary">{quest.role}</p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {"href" in quest && quest.href ? (
-                    <>
-                      one of Canada's largest hackathons!{" "}
-                      <a
-                        href={quest.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary underline-offset-2 hover:underline"
-                      >
-                        read more here
-                      </a>
-                    </>
+                    <QuestDescriptionWithLink description={quest.description} href={quest.href} />
                   ) : (
                     quest.description
                   )}
