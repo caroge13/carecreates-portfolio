@@ -121,6 +121,15 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
             {project.description ? (
               <p className="text-muted-foreground">{project.description}</p>
             ) : null}
+            {project.skills.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {project.skills.map((skill) => (
+                  <Badge key={skill} variant="secondary" className="bg-primary/20 text-foreground">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
             {project.vision ? (
               <div>
                 <p className="mb-1 font-medium text-secondary">vision</p>
