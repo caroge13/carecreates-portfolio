@@ -56,7 +56,7 @@ export const projects: Project[] = [
     status: "in progress",
     description: "Web app that encourages acts of kindness through a desire lines metaphor, where each act of kindness logged by a friend in a group contributes to a shared world. Built this to try out gamification features!",
     vision: "One act of kindness, like one person walking off the paved path, doesn't seem to make much of a difference, but when enough people do it, it can create a better world.",
-    skills: ["Ideation", "Gamification", "Value Proposition", "Web Development"],
+    skills: ["UI/UX Design", "Persistence", "Community Features","Ideation", "Gamification", "Web Development"],
     githubLink: "https://github.com/caroge13/kind-lines",
     websiteLink: "https://kind-lines.vercel.app",
     image: "/kindlines_project.png",
