@@ -9,7 +9,7 @@ export const Contact = () => {
         <img
           src="/contactme_me.jpg"
           alt="Caroline"
-          className="mx-auto mb-4 aspect-square w-28 rounded-full object-cover shadow-warm-md md:w-32"
+          className="mx-auto mb-4 aspect-square w-28 rounded-full object-cover shadow-warm-md md:w-60"
         />
         <h2 className="mb-5 font-serif text-4xl font-bold text-foreground md:text-5xl">
           let's connect :)

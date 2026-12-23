@@ -62,7 +62,7 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
   return (
     <div
       ref={cardRef}
-      className="perspective-card h-[240px]"
+      className="perspective-card h-[320px]"
       onMouseEnter={startFlip}
       onMouseLeave={resetCard}
       onPointerUp={(event) => {
@@ -118,6 +118,9 @@ const ProjectFlipCard = ({ project }: { project: Project }) => {
           </div>
 
           <div className="space-y-3 overflow-y-auto text-sm">
+            {project.description ? (
+              <p className="text-muted-foreground">{project.description}</p>
+            ) : null}
             {project.vision ? (
               <div>
                 <p className="mb-1 font-medium text-secondary">vision</p>
@@ -158,7 +161,7 @@ export const Projects = () => {
             <ScrapbookImage
               src="/projects_teamwork.jpg"
               alt="Teamwork makes the dream work"
-              arrowText="community+connection\n = dream teamwork"
+              arrowText="teamwork makes \nthe dream work"
               arrowDirection="top-right"
               size="sm"
               arrowTextOffsetX={0.3}

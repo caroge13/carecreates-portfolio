@@ -1,7 +1,7 @@
 import { sideQuests } from "@/data/sideQuests";
 
 const QuestDescriptionWithLink = ({ description, href }: { description: string; href: string }) => {
-  const match = description.match(/^(.*?)(read more here)\s*$/i);
+  const match = description.match(/^(.*?)(read\b.*)$/i);
 
   if (!match) {
     return description;
@@ -30,7 +30,7 @@ export const SideQuests = () => {
           side quests
         </h2>
         <p className="mb-10 text-center text-lg text-muted-foreground">
-          smaller experiments and curiosities, off to the side of the main path
+          some experiments and curiosities i've been exploring lately!
         </p>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -42,7 +42,7 @@ export const SideQuests = () => {
               <img src={quest.image} alt={quest.name} className="h-44 w-full object-cover" />
               <div className="p-5">
                 <h3 className="font-serif text-2xl font-semibold text-foreground">{quest.name}</h3>
-                <p className="mb-2 text-sm font-medium text-primary">{quest.role}</p>
+                <p className="mb-2 text-sm font-medium text-secondary">{quest.role}</p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {"href" in quest && quest.href ? (
                     <QuestDescriptionWithLink description={quest.description} href={quest.href} />

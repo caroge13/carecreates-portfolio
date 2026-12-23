@@ -15,13 +15,17 @@ export const Hero = () => {
           </span>
         </div>
 
-        <div className="absolute top-[-8px] right-0 z-0 hidden opacity-90 md:right-[-180px] md:block">
+        <div className="absolute top-[-8px] right-[-20px] z-0 hidden opacity-90 md:right-[-180px] md:block">
           <ScrapbookImage
             src="/aboutme_headshot.jpg"
             alt="Caroline's photo"
-            arrowText="me when i'm standing on business!"
+            arrowText="me!"
             arrowDirection="top-right"
             size="sm"
+            arrowOffsetY={-36}
+            arrowTextOffsetX={0.35}
+            arrowTextOffsetY="-8px"
+            arrowTextTranslateX={24}
           />
         </div>
 
@@ -36,14 +40,22 @@ export const Hero = () => {
           welcome to my world of collecting stories and building experiences
         </p>
 
-        <p className="relative z-10 mx-auto mb-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          my friends call me care. i love being creative, and i'm happiest around hobbies, nature, people, and conversations about any of the three.
-        </p>
+        <div className="relative z-10 mx-auto mb-5 w-fit max-w-full">
+          <div
+            aria-hidden="true"
+            className="invisible h-0 overflow-hidden font-serif text-4xl font-bold leading-tight md:text-7xl"
+          >
+            hi! i'm caroline
+          </div>
+          <p className="w-0 min-w-full text-base leading-relaxed text-muted-foreground md:text-lg">
+            my friends call me care. i love thinking, trying new hobbies, and people!
+          </p>
+        </div>
 
-        <div className="relative z-10 mb-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="relative z-10 mx-auto mb-5 grid w-fit grid-cols-1 items-center justify-items-center gap-y-3 sm:grid-cols-[auto_0px_auto]">
           <Button
             size="lg"
-            className="bg-primary px-8 font-medium text-foreground shadow-warm-md transition-all hover:bg-primary/90 hover:shadow-warm-lg"
+            className="bg-primary px-8 font-medium text-foreground shadow-warm-md transition-all hover:bg-primary/90 hover:shadow-warm-lg sm:col-start-1 sm:row-start-1 sm:mr-1.5"
             onClick={() => navigateWithFade("/projects")}
           >
             view my work
@@ -51,11 +63,21 @@ export const Hero = () => {
           <Button
             variant="outline"
             size="lg"
-            className="border-2 border-secondary px-8 font-medium text-foreground hover:bg-secondary/10"
+            className="border-2 border-secondary px-8 font-medium text-foreground hover:bg-secondary/10 sm:col-start-3 sm:row-start-1 sm:ml-1.5"
             onClick={() => navigateWithFade("/contact")}
           >
             get in touch
           </Button>
+          <div className="relative mt-2 flex h-6 w-full items-center justify-center sm:col-start-2 sm:row-start-2 sm:w-0">
+            <button
+              type="button"
+              aria-label="Next section"
+              onClick={() => navigateWithFade("/projects")}
+              className="group text-muted-foreground/45 transition-colors hover:text-muted-foreground sm:absolute sm:left-1/2 sm:top-0 sm:-translate-x-1/2"
+            >
+              <ArrowRight className="h-6 w-6 group-hover:animate-float" />
+            </button>
+          </div>
         </div>
 
         <div className="absolute bottom-[-8px] left-0 z-0 hidden opacity-90 md:left-[-160px] md:block">
@@ -65,18 +87,16 @@ export const Hero = () => {
             arrowText="not my puppy but i \nlove her regardless"
             arrowDirection="top-left"
             size="sm"
+            arrowOffsetY={-68}
             arrowTextOffsetX={-0.8}
             arrowTextOffsetY="-15px"
             arrowTextTranslateX={-50}
+            arrowTextShiftX={80}
+            arrowTextShiftY={-25}
+            arrowRotation={30}
           />
         </div>
 
-        <div className="relative z-10">
-          <ArrowRight
-            className="mx-auto h-6 w-6 cursor-pointer text-muted-foreground/45 transition-colors hover:text-muted-foreground"
-            onClick={() => navigateWithFade("/projects")}
-          />
-        </div>
       </div>
     </section>
   );

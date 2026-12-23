@@ -13,6 +13,10 @@ interface ScrapbookImageProps {
   arrowTextOffsetY?: string;
   arrowTextTranslateX?: number;
   arrowTextRotation?: number;
+  arrowOffsetY?: number;
+  arrowTextShiftX?: number;
+  arrowTextShiftY?: number;
+  arrowRotation?: number;
 }
 
 export const ScrapbookImage = ({
@@ -27,6 +31,10 @@ export const ScrapbookImage = ({
   arrowTextOffsetY,
   arrowTextTranslateX,
   arrowTextRotation,
+  arrowOffsetY,
+  arrowTextShiftX,
+  arrowTextShiftY,
+  arrowRotation,
 }: ScrapbookImageProps) => {
   const sizeClasses = {
     sm: 'w-32 h-32 md:w-40 md:h-40',
@@ -73,6 +81,10 @@ export const ScrapbookImage = ({
           textOffsetY={arrowTextOffsetY}
           textTranslateX={arrowTextTranslateX}
           textRotation={arrowTextRotation}
+          arrowOffsetY={arrowOffsetY}
+          textShiftX={arrowTextShiftX}
+          textShiftY={arrowTextShiftY}
+          arrowRotation={arrowRotation}
         />
       )}
     </div>

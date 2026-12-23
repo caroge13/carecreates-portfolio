@@ -11,8 +11,12 @@ interface ScrapbookArrowProps {
   textOffsetX?: number; // Text horizontal offset multiplier (default: 0.7)
   textOffsetY?: string; // Text vertical offset (default: '-10px')
   textTranslateX?: number; // Text translateX after rotation (default: 20)
+  textShiftX?: number; // Caption shift in px before rotation
+  textShiftY?: number; // Caption shift in px before rotation; negative moves up
   textRotation?: number; // Additional text rotation in degrees (default: 0)
   arrowImage?: string; // Arrow image path (default: '/arrows.png')
+  arrowOffsetY?: number; // Vertical shift in px; negative moves the arrow up
+  arrowRotation?: number; // Extra arrow-only rotation in degrees; positive is clockwise
 }
 
 export const ScrapbookArrow = ({ 
@@ -26,8 +30,12 @@ export const ScrapbookArrow = ({
   textOffsetX = 0.7,
   textOffsetY = '-10px',
   textTranslateX = 20,
+  textShiftX = 0,
+  textShiftY = 0,
   textRotation = 0,
-  arrowImage = '/arrows.png'
+  arrowImage = '/arrows.png',
+  arrowOffsetY = 0,
+  arrowRotation = 0,
 }: ScrapbookArrowProps) => {
   // Calculate angle for rotation
   const dx = endX - startX;
@@ -36,13 +44,16 @@ export const ScrapbookArrow = ({
   
   // Calculate length in viewport units (approximate)
   const length = Math.sqrt(dx * dx + dy * dy) * 1.5; // Scale up for visibility
-  
+  const textLines = text ? text.split(/\\n|\n/).map((line) => line.trim()) : [];
+  const isMultiline = textLines.length > 1;
+
   return (
     <div 
       className={cn("absolute pointer-events-none z-20", className)}
       style={{
         left: `${startX}%`,
         top: `${startY}%`,
+        transform: arrowOffsetY ? `translateY(${arrowOffsetY}px)` : undefined,
       }}
     >
       <img
@@ -53,7 +64,7 @@ export const ScrapbookArrow = ({
           width: `${Math.max(length, 80)}px`,
           maxWidth: '200px',
           height: 'auto',
-          transform: `rotate(${angle + rotation}deg)`,
+          transform: `rotate(${angle + rotation + arrowRotation}deg)`,
           transformOrigin: '0 50%',
         }}
       />
@@ -63,17 +74,17 @@ export const ScrapbookArrow = ({
           style={{
             left: `${Math.max(length, 80) * textOffsetX}px`,
             top: textOffsetY,
-            transform: `rotate(${angle + rotation + textRotation}deg) translateX(${textTranslateX}px)`,
+            transform: `${textShiftX || textShiftY ? `translate(${textShiftX}px, ${textShiftY}px) ` : ""}rotate(${angle + rotation + textRotation}deg) translateX(${textTranslateX}px)`,
             transformOrigin: '0 0',
-            maxWidth: '150px',
-            whiteSpace: text.includes('\\n') ? 'normal' : 'nowrap',
+            maxWidth: isMultiline ? 'none' : '150px',
+            whiteSpace: 'nowrap',
           }}
         >
-          {text.includes('\\n') ? (
-            text.split('\\n').map((line, i, arr) => (
+          {isMultiline ? (
+            textLines.map((line, i) => (
               <span key={i}>
                 {line}
-                {i < arr.length - 1 && <br />}
+                {i < textLines.length - 1 && <br />}
               </span>
             ))
           ) : (
@@ -95,6 +106,10 @@ interface SimpleScrapbookArrowProps {
   textOffsetY?: string;
   textTranslateX?: number;
   textRotation?: number;
+  arrowOffsetY?: number;
+  textShiftX?: number;
+  textShiftY?: number;
+  arrowRotation?: number;
 }
 
 export const SimpleScrapbookArrow = ({
@@ -106,6 +121,10 @@ export const SimpleScrapbookArrow = ({
   textOffsetY,
   textTranslateX,
   textRotation,
+  arrowOffsetY,
+  textShiftX,
+  textShiftY,
+  arrowRotation,
 }: SimpleScrapbookArrowProps) => {
   const directions = {
     'top-right': { 
@@ -162,6 +181,10 @@ export const SimpleScrapbookArrow = ({
       {...config}
       text={text}
       className={className}
+      arrowOffsetY={arrowOffsetY}
+      textShiftX={textShiftX}
+      textShiftY={textShiftY}
+      arrowRotation={arrowRotation}
     />
   );
 };
