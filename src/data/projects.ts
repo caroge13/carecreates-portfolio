@@ -58,7 +58,7 @@ export const projects: Project[] = [
     vision: "One act of kindness, like one person walking off the paved path, doesn't seem to make much of a difference, but when enough people do it, it can create a better world.",
     skills: ["Ideation", "Gamification", "Value Proposition", "Web Development"],
     githubLink: "https://github.com/caroge13/kind-lines",
-    websiteLink: "https://localhost:5173", //TODO: update deployed link & icon accordingly
+    websiteLink: "https://kind-lines.vercel.app",
     image: "/kindlines_project.png",
     projectContent: {
       "development": "Built the web app using React, Tailwind CSS, and Vite. Implemented the desire lines metaphor using SVG paths. Added gamification features like community stats and game store where users can purchase items.", //TODO: deploy app using Vercel & update accordingly
