@@ -61,8 +61,8 @@ export const projects: Project[] = [
     websiteLink: "https://kind-lines.vercel.app",
     image: "/kindlines_project.png",
     projectContent: {
-      "development": "Built the web app using React, Tailwind CSS, and Vite. Implemented the desire lines metaphor using SVG paths. Added gamification features like community stats and game store where users can purchase items.", //TODO: deploy app using Vercel & update accordingly
-      "iterations & improvements": "Mobile app version to further minimize friction of logging acts of kindness, option to gift inventory items to friends.",
+      "development": "Built the web app using React, Tailwind CSS, and Vite. Implemented the desire lines metaphor using SVG paths. Added gamification features like community stats and game store where users can purchase items.",
+      "iterations & improvements": "Mobile app version to further minimize friction of logging acts of kindness, option to gift inventory items to friends, general UI improvements like smoother walking/path deepening, environment animations.",
     }
   },
 
